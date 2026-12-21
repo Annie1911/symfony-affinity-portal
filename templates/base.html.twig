@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}App Tuteur{% endblock %}</title>
+    {% block stylesheets %}
+        <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    {% endblock %}
+</head>
+<body>
+    {% set route_courante = app.request.attributes.get('_route') %}
+    <nav class="nav">
+        <strong>App Tuteur</strong>
+        <a href="{{ path('tuteur_index') }}" class="{{ route_courante starts with 'tuteur_' ? 'active' : '' }}">Tuteurs</a>
+        <a href="{{ path('etudiant_index') }}" class="{{ route_courante == 'etudiant_index' ? 'active' : '' }}">Étudiants</a>
+        <a href="{{ path('sujet_index') }}" class="{{ route_courante == 'sujet_index' ? 'active' : '' }}">Sujets</a>
+    </nav>
+
+    <main class="container">
+        {% for message in app.flashes('success') %}
+            <div class="flash-success">{{ message }}</div>
+        {% endfor %}
+
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        App Tuteur &copy; {{ 'now'|date('Y') }}
+    </footer>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

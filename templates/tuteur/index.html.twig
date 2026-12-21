@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tuteurs - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Liste des tuteurs</h1>
+    <p>
+        <a href="{{ path('tuteur_index', app.request.query.all|merge({vue: 'table'})) }}">Vue tableau</a> |
+        <a href="{{ path('tuteur_index', app.request.query.all|merge({vue: 'cartes'})) }}">Vue cartes</a> |
+        <a href="{{ path('tuteur_nouveau') }}">Nouveau tuteur</a>
+    </p>
+
+    {% if vue == 'cartes' %}
+        <div class="cards">
+            {% for tuteur in tuteurs %}
+                {{ include('partials/_tuteur_card.html.twig', {tuteur: tuteur}, with_context = false) }}
+            {% else %}
+                <p>Aucun tuteur</p>
+            {% endfor %}
+        </div>
+    {% else %}
+        {% set colonnes = ['Nom', 'Prénom', 'Entreprise', 'Email', 'Téléphone', 'Nb étudiants', 'Actions'] %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    {% for col in colonnes %}
+                        {% if col == 'Nom' %}
+                            {% set nextDir = (sort == 'nom' and dir == 'asc') ? 'desc' : 'asc' %}
+                            <th><a href="{{ path('tuteur_index', app.request.query.all|merge({sort: 'nom', dir: nextDir})) }}">{{ col|upper }} {{ sort == 'nom' ? (dir == 'asc' ? '▲' : '▼') : '' }}</a></th>
+                        {% elseif col == 'Entreprise' %}
+                            {% set nextDir = (sort == 'entreprise' and dir == 'asc') ? 'desc' : 'asc' %}
+                            <th><a href="{{ path('tuteur_index', app.request.query.all|merge({sort: 'entreprise', dir: nextDir})) }}">{{ col|upper }} {{ sort == 'entreprise' ? (dir == 'asc' ? '▲' : '▼') : '' }}</a></th>
+                        {% elseif col == 'Nb étudiants' %}
+                            {% set nextDir = (sort == 'nb_etudiants' and dir == 'asc') ? 'desc' : 'asc' %}
+                            <th><a href="{{ path('tuteur_index', app.request.query.all|merge({sort: 'nb_etudiants', dir: nextDir})) }}">{{ col|upper }} {{ sort == 'nb_etudiants' ? (dir == 'asc' ? '▲' : '▼') : '' }}</a></th>
+                        {% else %}
+                            <th>{{ col|upper }}</th>
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for tuteur in tuteurs %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ tuteur.nom }}</td>
+                        <td>{{ tuteur.prenom }}</td>
+                        <td>{{ tuteur.entreprise }}</td>
+                        <td>{{ tuteur.email }}</td>
+                        <td>{{ tuteur.telephone|default('-') }}</td>
+                        <td>{{ tuteur.etudiants|length }}</td>
+                        <td><a href="{{ path('tuteur_show', {id: tuteur.id}) }}">Voir</a></td>
+                    </tr>
+                    {% if loop.last %}
+                        {% set total = loop.length %}
+                    {% endif %}
+                {% else %}
+                    <tr><td colspan="8">Aucun tuteur</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if total is defined %}
+            <p>{{ total }} tuteur(s)</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}
