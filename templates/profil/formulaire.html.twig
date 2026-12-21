@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titre }} - Affinités{% endblock %}
+
+{% block body %}
+    <h1>{{ titre }}</h1>
+
+    {% for erreur in erreurs %}
+        <div class="erreurs">{{ erreur }}</div>
+    {% endfor %}
+
+    <form method="post" action="{{ path(action, parametres) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+
+        <div class="form-row">
+            <label>Pseudo : <input type="text" name="pseudo" maxlength="50" required value="{{ valeurs.pseudo|default('') }}"></label>
+        </div>
+
+        <div class="form-row">
+            <label>Date de naissance : <input type="date" name="dateNaissance" required value="{{ valeurs.dateNaissance|default('') }}"></label>
+        </div>
+
+        <div class="form-row">
+            <label>Ville : <input type="text" name="ville" maxlength="100" required value="{{ valeurs.ville|default('') }}"></label>
+        </div>
+
+        <div class="form-row">
+            <label>Présentation : <textarea name="description" required>{{ valeurs.description|default('') }}</textarea></label>
+        </div>
+
+        <button type="submit" class="btn">Enregistrer</button>
+    </form>
+
+    <p><a href="{{ path('profil_index') }}">Retour à la liste</a></p>
+{% endblock %}

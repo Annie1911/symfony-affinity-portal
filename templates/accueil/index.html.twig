@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="portail">
+    <a href="{{ path('tuteur_index') }}" class="porte porte-tuteur">
+        <h2>App Tuteur</h2>
+        <p>Gérer les tuteurs, les étudiants et les sujets.</p>
+    </a>
+    <a href="{{ path('profil_index') }}" class="porte porte-affinites">
+        <h2>Affinités</h2>
+        <p>Consulter et créer des profils.</p>
+    </a>
+</div>
+{% endblock %}

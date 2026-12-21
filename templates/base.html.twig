@@ -2,18 +2,35 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}App Tuteur{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% set route_courante = app.request.attributes.get('_route') ?? '' %}
+    {% set est_accueil = route_courante == 'accueil' %}
+    {% set est_affinites = route_courante starts with 'profil_' %}
+    {% set nom_app = est_accueil ? 'Accueil' : (est_affinites ? 'Affinités' : 'App Tuteur') %}
+    <title>{% block title %}{{ nom_app }}{% endblock %}</title>
     {% block stylesheets %}
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     {% endblock %}
+    {# Hors du block : chargé même si une page redéfinit "stylesheets" #}
+    <link rel="stylesheet" href="{{ asset('css/switcher.css') }}">
 </head>
-<body>
-    {% set route_courante = app.request.attributes.get('_route') %}
+<body data-app="{{ est_accueil ? 'accueil' : (est_affinites ? 'affinites' : 'tuteur') }}">
     <nav class="nav">
-        <strong>App Tuteur</strong>
-        <a href="{{ path('tuteur_index') }}" class="{{ route_courante starts with 'tuteur_' ? 'active' : '' }}">Tuteurs</a>
-        <a href="{{ path('etudiant_index') }}" class="{{ route_courante == 'etudiant_index' ? 'active' : '' }}">Étudiants</a>
-        <a href="{{ path('sujet_index') }}" class="{{ route_courante == 'sujet_index' ? 'active' : '' }}">Sujets</a>
+        <a href="{{ path('accueil') }}" class="logo" aria-label="Accueil">⌂</a>
+
+        <div class="switcher">
+            <a href="{{ path('tuteur_index') }}" {% if not est_accueil and not est_affinites %}aria-current="true"{% endif %}>App Tuteur</a>
+            <a href="{{ path('profil_index') }}" {% if est_affinites %}aria-current="true"{% endif %}>Affinités</a>
+        </div>
+
+        {% if est_affinites %}
+            <a href="{{ path('profil_index') }}" class="{{ route_courante == 'profil_index' ? 'active' : '' }}">Profils</a>
+            <a href="{{ path('profil_nouveau') }}" class="{{ route_courante == 'profil_nouveau' ? 'active' : '' }}">Nouveau profil</a>
+        {% elseif not est_accueil %}
+            <a href="{{ path('tuteur_index') }}" class="{{ route_courante starts with 'tuteur_' ? 'active' : '' }}">Tuteurs</a>
+            <a href="{{ path('etudiant_index') }}" class="{{ route_courante == 'etudiant_index' ? 'active' : '' }}">Étudiants</a>
+            <a href="{{ path('sujet_index') }}" class="{{ route_courante == 'sujet_index' ? 'active' : '' }}">Sujets</a>
+        {% endif %}
     </nav>
 
     <main class="container">
@@ -25,7 +42,7 @@
     </main>
 
     <footer class="footer">
-        App Tuteur &copy; {{ 'now'|date('Y') }}
+        {{ est_accueil ? 'App Tuteur et Affinités' : nom_app }} &copy; {{ 'now'|date('Y') }}
     </footer>
 
     {% block javascripts %}{% endblock %}
