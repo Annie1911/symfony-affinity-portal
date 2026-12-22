@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% set route_courante = app.request.attributes.get('_route') ?? '' %}
     {% set est_accueil = route_courante == 'accueil' %}
-    {% set est_affinites = route_courante starts with 'profil_' %}
+    {% set est_affinites = route_courante starts with 'profil_'
+        or route_courante starts with 'coeur_'
+        or route_courante starts with 'stats_'
+        or route_courante starts with 'demo_' %}
     {% set nom_app = est_accueil ? 'Accueil' : (est_affinites ? 'Affinités' : 'App Tuteur') %}
     <title>{% block title %}{{ nom_app }}{% endblock %}</title>
     {% block stylesheets %}
@@ -24,8 +27,21 @@
         </div>
 
         {% if est_affinites %}
-            <a href="{{ path('profil_index') }}" class="{{ route_courante == 'profil_index' ? 'active' : '' }}">Profils</a>
-            <a href="{{ path('profil_nouveau') }}" class="{{ route_courante == 'profil_nouveau' ? 'active' : '' }}">Nouveau profil</a>
+            <a href="{{ path('profil_index') }}" class="{{ route_courante starts with 'profil_' and route_courante != 'profil_decouvrir' ? 'active' : '' }}">Profils</a>
+            {% if app.session.get('profil_pseudo') %}
+                <a href="{{ path('profil_decouvrir') }}" class="{{ route_courante == 'profil_decouvrir' ? 'active' : '' }}">Découvrir</a>
+                <a href="{{ path('coeur_mes_coeurs') }}" class="{{ route_courante starts with 'coeur_' ? 'active' : '' }}">Mes cœurs</a>
+                <a href="{{ path('stats_index') }}" class="{{ route_courante == 'stats_index' ? 'active' : '' }}">Stats</a>
+                <span class="session">
+                    Connecté·e : <strong>{{ app.session.get('profil_pseudo') }}</strong>
+                    <form method="post" action="{{ path('demo_deconnexion') }}" style="display:inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('demo_deconnexion') }}">
+                        <button type="submit">Changer de profil</button>
+                    </form>
+                </span>
+            {% else %}
+                <a href="{{ path('demo_connexion') }}" class="{{ route_courante == 'demo_connexion' ? 'active' : '' }}">Choisir un profil</a>
+            {% endif %}
         {% elseif not est_accueil %}
             <a href="{{ path('tuteur_index') }}" class="{{ route_courante starts with 'tuteur_' ? 'active' : '' }}">Tuteurs</a>
             <a href="{{ path('etudiant_index') }}" class="{{ route_courante == 'etudiant_index' ? 'active' : '' }}">Étudiants</a>

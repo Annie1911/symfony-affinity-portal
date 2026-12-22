@@ -1,0 +1,41 @@
+.accueil {
+    --encre: #35162b;
+    --accent: var(--affinites, #c22f66);
+    --rose: #fbe4ea;
+    --titre: 'Young Serif', Georgia, serif;
+    color: var(--encre);
+    margin: 3rem 0;
+}
+
+.intro { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 3rem; align-items: center; }
+.accueil h1 { font: 400 clamp(2.5rem, 5.5vw, 4.2rem)/1.08 var(--titre); margin: 0 0 1.2rem; color: inherit; }
+.intro p { font-size: 1.15rem; line-height: 1.6; max-width: 34ch; }
+
+.accueil .bouton { display: inline-block; margin: 1rem 1.5rem 0 0; padding: .9rem 1.6rem; background: var(--accent); color: #fff; border-radius: 6px; font-weight: 600; text-decoration: none; }
+.accueil .bouton:hover { background: var(--encre); }
+.accueil .lien { display: inline-block; padding: .7rem 0; color: inherit; text-underline-offset: 4px; }
+.accueil a:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+
+.exemple { text-align: center; }
+.exemple input { position: absolute; opacity: 0; }
+.duo { position: relative; display: flex; justify-content: center; gap: 3rem; padding: 2rem 0; }
+.carte { display: flex; flex-direction: column; justify-content: flex-end; width: 45%; max-width: 190px; min-height: 230px; padding: 1.2rem; text-align: left; border-radius: 14px; transition: transform .4s; }
+.carte strong { font: 1.6rem var(--titre); }
+.lune { background: var(--encre); color: #fff; transform: rotate(-6deg); }
+.pixel { background: var(--rose); transform: rotate(6deg); }
+.duo .coeur { position: absolute; top: 50%; left: 50%; font-size: 5rem; line-height: 1; color: var(--accent); transform: translate(-50%, -50%) scale(0); transition: transform .4s; }
+
+.apres, input:checked ~ * .avant { display: none; }
+input:checked ~ * .apres { display: inline; }
+input:checked ~ .duo .lune { transform: translateX(1.2rem) rotate(-2deg); }
+input:checked ~ .duo .pixel { transform: translateX(-1.2rem) rotate(2deg); }
+input:checked ~ .duo .coeur { transform: translate(-50%, -50%) scale(1); }
+
+.exemple label { display: inline-block; padding: .8rem 1.2rem; border: 2px solid var(--accent); border-radius: 6px; cursor: pointer; font-weight: 600; }
+.exemple input:focus-visible ~ label { outline: 3px solid var(--encre); outline-offset: 3px; }
+
+.regles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin: 4rem 0 0; }
+.regles dt { font: 1.15rem var(--titre); margin-bottom: .4rem; }
+.regles dd { margin: 0; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) { .carte, .duo .coeur { transition: none; } }

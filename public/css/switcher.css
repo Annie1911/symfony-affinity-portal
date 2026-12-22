@@ -30,3 +30,5 @@ body[data-app="affinites"] .nav .switcher a[aria-current] { background: var(--af
     @view-transition { navigation: none; }
     .porte { transition: none; }
 }
+
+.nav .session { margin-left: auto; }
