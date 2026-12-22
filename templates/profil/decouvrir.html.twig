@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% block title %}Découvrir — Affinités{% endblock %}
+
+{% block body %}
+<h1>Découvrir</h1>
+
+<form method="get" action="{{ path('profil_decouvrir') }}" class="filtres">
+    <label>Ville <input name="ville" value="{{ ville }}"></label>
+    <label>Âge min <input type="number" name="ageMin" min="18" max="99" value="{{ ageMin ?? '' }}"></label>
+    <label>Âge max <input type="number" name="ageMax" min="18" max="99" value="{{ ageMax ?? '' }}"></label>
+    <button type="submit">Rechercher</button>
+</form>
+
+{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+
+{% for profil in profils %}
+    <div class="carte">
+        {% include 'profil/_carte.html.twig' with {profil: profil} %}
+        {% include 'profil/_bouton_coeur.html.twig' with {profil: profil} %}
+    </div>
+{% else %}
+    {% if not erreur %}<p>Aucun profil à découvrir.</p>{% endif %}
+{% endfor %}
+{% endblock %}
