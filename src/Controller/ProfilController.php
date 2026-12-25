@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/profiles')]
+#[Route('/profils')]
 class ProfilController extends AbstractController
 {
 
@@ -76,29 +76,6 @@ class ProfilController extends AbstractController
         ]);
     }
 
-    #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
-    {
-        $profil = $repo->find($id);
-        if (!$profil) {
-            throw $this->createNotFoundException('Profil introuvable');
-        }
-
-        $moi = $this->profilCourant($request, $repo);
-        $envoye = false; $recu = false;
-        if ($moi && $moi->getId() !== $profil->getId()) {
-            $envoye = (bool) $coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]);
-            $recu   = (bool) $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]);
-        }
-
-        return $this->render('profil/show.html.twig', [
-            'profil' => $profil,
-            'moi'    => $moi,
-            'envoye' => $envoye,
-            'recu'   => $recu,
-            'match'  => $envoye && $recu,
-        ]);
-    }
 
     #[Route('/{id<\d+>}/modifier', name: 'profil_modifier', methods: ['GET', 'POST'])]
     public function modifier(int $id, Request $request, ProfilRepository $repo, EntityManagerInterface $em): Response
@@ -226,6 +203,31 @@ class ProfilController extends AbstractController
             'ageMin'  => $ageMin,
             'ageMax'  => $ageMax,
             'erreur'  => $erreur,
+        ]);
+    }
+
+
+    #[Route('/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
+    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
+    {
+        $profil = $repo->find($id);
+        if (!$profil) {
+            throw $this->createNotFoundException('Profil introuvable');
+        }
+
+        $moi = $this->profilCourant($request, $repo);
+        $envoye = false; $recu = false;
+        if ($moi && $moi->getId() !== $profil->getId()) {
+            $envoye = (bool) $coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]);
+            $recu   = (bool) $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]);
+        }
+
+        return $this->render('profil/show.html.twig', [
+            'profil' => $profil,
+            'moi'    => $moi,
+            'envoye' => $envoye,
+            'recu'   => $recu,
+            'match'  => $envoye && $recu,
         ]);
     }
 }

@@ -1,41 +1,82 @@
+body[data-app="accueil"] { overflow-x: hidden; }
+
 .accueil {
-    --encre: #35162b;
-    --accent: var(--affinites, #c22f66);
-    --rose: #fbe4ea;
-    --titre: 'Young Serif', Georgia, serif;
-    color: var(--encre);
-    margin: 3rem 0;
+    --corail: #ff5c70;
+    margin-inline: calc(50% - 50vw);
+    min-height: 85vh;
+    padding: 0 1.5rem 5rem;
+    overflow: hidden;
+    background: #26101f;
+    color: #fff;
+    text-align: center;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
 }
 
-.intro { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 3rem; align-items: center; }
-.accueil h1 { font: 400 clamp(2.5rem, 5.5vw, 4.2rem)/1.08 var(--titre); margin: 0 0 1.2rem; color: inherit; }
-.intro p { font-size: 1.15rem; line-height: 1.6; max-width: 34ch; }
+.scene { position: relative; height: 320px; }
+.pendu {
+    position: absolute;
+    top: 0;
+    width: 100px;
+    height: 200px;
+    transform-origin: top center;
+    animation: tombe-gauche 2.6s both;
+}
+.pendu::before { content: ""; display: block; width: 2px; height: 100%; margin: 0 auto; background: #b98ca5; }
+.pendu svg { display: block; width: 100px; margin-top: -4px; fill: var(--corail); }
+.gauche { left: calc(50% - 140px); --fin: -10deg; }
+.droite { left: calc(50% + 40px); --fin: 10deg; animation-name: tombe-droite; }
+.droite svg { fill: #ffb3bd; }
 
-.accueil .bouton { display: inline-block; margin: 1rem 1.5rem 0 0; padding: .9rem 1.6rem; background: var(--accent); color: #fff; border-radius: 6px; font-weight: 600; text-decoration: none; }
-.accueil .bouton:hover { background: var(--encre); }
-.accueil .lien { display: inline-block; padding: .7rem 0; color: inherit; text-underline-offset: 4px; }
-.accueil a:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+.accueil h1 { max-width: 14ch; margin: 0 auto 1.2rem; color: inherit; font-size: clamp(2.6rem, 7vw, 5.5rem); line-height: 1; }
+.accueil p { max-width: 36ch; margin: 0 auto 2.2rem; font-size: 1.2rem; line-height: 1.6; }
+.accueil .bouton { display: inline-block; padding: 1rem 2.4rem; border-radius: 999px; background: var(--corail); color: #26101f; font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+.accueil .bouton:hover { background: #fff; }
+.accueil .bouton:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
-.exemple { text-align: center; }
-.exemple input { position: absolute; opacity: 0; }
-.duo { position: relative; display: flex; justify-content: center; gap: 3rem; padding: 2rem 0; }
-.carte { display: flex; flex-direction: column; justify-content: flex-end; width: 45%; max-width: 190px; min-height: 230px; padding: 1.2rem; text-align: left; border-radius: 14px; transition: transform .4s; }
-.carte strong { font: 1.6rem var(--titre); }
-.lune { background: var(--encre); color: #fff; transform: rotate(-6deg); }
-.pixel { background: var(--rose); transform: rotate(6deg); }
-.duo .coeur { position: absolute; top: 50%; left: 50%; font-size: 5rem; line-height: 1; color: var(--accent); transform: translate(-50%, -50%) scale(0); transition: transform .4s; }
+@keyframes tombe-gauche {
+    0%   { transform: translateY(-320px) rotate(0); }
+    30%  { transform: translateY(0) rotate(12deg); }
+    52%  { transform: rotate(-16deg); }
+    70%  { transform: rotate(-4deg); }
+    85%  { transform: rotate(-13deg); }
+    100% { transform: rotate(var(--fin)); }
+}
+@keyframes tombe-droite {
+    0%   { transform: translateY(-320px) rotate(0); }
+    30%  { transform: translateY(0) rotate(-12deg); }
+    52%  { transform: rotate(16deg); }
+    70%  { transform: rotate(4deg); }
+    85%  { transform: rotate(13deg); }
+    100% { transform: rotate(var(--fin)); }
+}
 
-.apres, input:checked ~ * .avant { display: none; }
-input:checked ~ * .apres { display: inline; }
-input:checked ~ .duo .lune { transform: translateX(1.2rem) rotate(-2deg); }
-input:checked ~ .duo .pixel { transform: translateX(-1.2rem) rotate(2deg); }
-input:checked ~ .duo .coeur { transform: translate(-50%, -50%) scale(1); }
+@media (prefers-reduced-motion: reduce) {
+    .pendu { animation: none; transform: rotate(var(--fin)); }
+}
 
-.exemple label { display: inline-block; padding: .8rem 1.2rem; border: 2px solid var(--accent); border-radius: 6px; cursor: pointer; font-weight: 600; }
-.exemple input:focus-visible ~ label { outline: 3px solid var(--encre); outline-offset: 3px; }
+.accueil { position: relative; isolation: isolate; background: radial-gradient(circle at 50% 25%, #5a2143, #26101f 65%); }
 
-.regles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin: 4rem 0 0; }
-.regles dt { font: 1.15rem var(--titre); margin-bottom: .4rem; }
-.regles dd { margin: 0; line-height: 1.5; }
+.ampoules { display: flex; justify-content: space-between; padding: 0 1vw; border-top: 2px solid #3d5a45; }
+.ampoules i { width: 11px; height: 16px; margin-top: 4px; border-radius: 50%; background: #ffd166; box-shadow: 0 0 14px 4px currentColor; color: #ffd166; animation: clignote 1.8s infinite alternate; }
+.ampoules i:nth-child(3n) { background: #ff5c70; color: #ff5c70; margin-top: 18px; animation-delay: .5s; }
+.ampoules i:nth-child(3n+1) { margin-top: 11px; animation-delay: 1s; }
 
-@media (prefers-reduced-motion: reduce) { .carte, .duo .coeur { transition: none; } }
+.pluie { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.pluie span { position: absolute; top: -30px; color: #ff8fa0; opacity: .35; animation: neige linear infinite; }
+
+.eclat { position: absolute; left: 50%; top: 240px; }
+.eclat span { position: absolute; color: #ffd166; font-size: 1.4rem; opacity: 0; animation: explose 1.2s 2.5s ease-out both; }
+
+.rejouer { margin-bottom: 1.5rem; padding: .6rem 1rem; background: none; border: 0; color: #e7c3d5; font: inherit; text-decoration: underline; cursor: pointer; }
+
+@keyframes clignote { to { opacity: .35; } }
+@keyframes neige { to { transform: translateY(110vh) rotate(220deg); } }
+@keyframes explose {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(.3); }
+    100% { opacity: 0; transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) scale(1.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ampoules i { animation: none; }
+    .pluie, .eclat, .rejouer { display: none; }
+}

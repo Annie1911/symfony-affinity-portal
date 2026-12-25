@@ -1,0 +1,78 @@
+body[data-app="affinites"] .nav { overflow: visible; }
+
+.nav .guirlande {
+    position: relative;
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: 0 1rem;
+    padding-bottom: .5rem;
+    border-top: 2px solid #3d5a45;
+}
+
+.nav .guirlande > * {
+    --fil: 28px;
+    position: relative;
+    margin: var(--fil) 0 0;
+    padding: .55rem 1.1rem;
+    border: 2px solid var(--affinites);
+    border-radius: 10px 10px 22px 22px;
+    background: #fff;
+    color: #35162b;
+    text-decoration: none;
+    font-weight: 600;
+    transform-origin: 50% calc(-1 * var(--fil));
+}
+.nav .guirlande > :nth-child(2n) { --fil: 52px; }
+.nav .guirlande > :nth-child(3n) { --fil: 38px; }
+.nav .guirlande > a.active { background: var(--affinites); color: #fff; }
+
+.nav .guirlande > *::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 2px);
+    width: 2px;
+    height: var(--fil);
+    margin-left: -1px;
+    background: #3d5a45;
+}
+.nav .guirlande > *::after {
+    content: "♥";
+    position: absolute;
+    left: 50%;
+    top: calc(-1 * var(--fil) - 15px);
+    transform: translateX(-50%);
+    color: var(--affinites);
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.nav.tombe .guirlande > * { animation: chute 1.8s both; }
+.nav.tombe .guirlande > :nth-child(2) { animation-delay: .12s; }
+.nav.tombe .guirlande > :nth-child(3) { animation-delay: .24s; }
+.nav.tombe .guirlande > :nth-child(4) { animation-delay: .36s; }
+.nav.tombe .guirlande > :nth-child(5) { animation-delay: .48s; }
+.nav .guirlande > :hover { animation: balance 1s ease-in-out; }
+
+@keyframes chute {
+    0%   { opacity: 0; transform: translateY(-220px) rotate(0); animation-timing-function: cubic-bezier(.5, 0, 1, 1); }
+    1%   { opacity: 1; }
+    35%  { transform: translateY(16px) rotate(9deg); animation-timing-function: ease-out; }
+    48%  { transform: translateY(-10px) rotate(-7deg); }
+    62%  { transform: translateY(5px) rotate(5deg); }
+    76%  { transform: translateY(-2px) rotate(-3deg); }
+    88%  { transform: translateY(0) rotate(1.5deg); }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes balance {
+    25% { transform: rotate(6deg); }
+    55% { transform: rotate(-4deg); }
+    80% { transform: rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav.tombe .guirlande > *, .nav .guirlande > :hover { animation: none; }
+}

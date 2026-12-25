@@ -16,6 +16,7 @@
     {% endblock %}
     {# Hors du block : chargé même si une page redéfinit "stylesheets" #}
     <link rel="stylesheet" href="{{ asset('css/switcher.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/guirlande.css') }}">
 </head>
 <body data-app="{{ est_accueil ? 'accueil' : (est_affinites ? 'affinites' : 'tuteur') }}">
     <nav class="nav">
@@ -27,6 +28,7 @@
         </div>
 
         {% if est_affinites %}
+            <div class="guirlande">
             <a href="{{ path('profil_index') }}" class="{{ route_courante starts with 'profil_' and route_courante != 'profil_decouvrir' ? 'active' : '' }}">Profils</a>
             {% if app.session.get('profil_pseudo') %}
                 <a href="{{ path('profil_decouvrir') }}" class="{{ route_courante == 'profil_decouvrir' ? 'active' : '' }}">Découvrir</a>
@@ -42,12 +44,27 @@
             {% else %}
                 <a href="{{ path('demo_connexion') }}" class="{{ route_courante == 'demo_connexion' ? 'active' : '' }}">Choisir un profil</a>
             {% endif %}
+            </div>
         {% elseif not est_accueil %}
             <a href="{{ path('tuteur_index') }}" class="{{ route_courante starts with 'tuteur_' ? 'active' : '' }}">Tuteurs</a>
             <a href="{{ path('etudiant_index') }}" class="{{ route_courante == 'etudiant_index' ? 'active' : '' }}">Étudiants</a>
             <a href="{{ path('sujet_index') }}" class="{{ route_courante == 'sujet_index' ? 'active' : '' }}">Sujets</a>
         {% endif %}
     </nav>
+
+    <script>
+        (function () {
+            var app = document.body.dataset.app;
+            var avant = null;
+            try {
+                avant = sessionStorage.getItem('app');
+                sessionStorage.setItem('app', app);
+            } catch (e) {}
+            if (app === 'affinites' && avant !== 'affinites') {
+                document.querySelector('.nav').classList.add('tombe');
+            }
+        })();
+    </script>
 
     <main class="container">
         {% for message in app.flashes('success') %}

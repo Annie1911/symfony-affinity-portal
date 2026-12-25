@@ -2,4 +2,9 @@
     <h3>{{ profil.pseudo }}</h3>
     <p><strong>Âge :</strong> {{ profil.age }} ans</p>
     <p><strong>Ville :</strong> {{ profil.ville }}</p>
+
+    {% set desc = profil.description ?? '' %}
+    <p>{{ desc|length > 80 ? desc|slice(0, 80) ~ '...' : desc }}</p>
+
+    <a href="{{ path('profil_show', { id: profil.id }) }}">Voir le profil</a>
 </article>
