@@ -38,7 +38,6 @@ class ProfilRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
-
     /** @return Profil[] */
     public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array
     {
@@ -79,5 +78,50 @@ class ProfilRepository extends ServiceEntityRepository
             ->orderBy('nombre', 'DESC')
             ->getQuery()
             ->getArrayResult();
+    }
+
+    /**
+     * Répartit les profils actifs par tranche d'âge (18-24, 25-30, 31-40, 41+).
+     *
+     * @return array<int, array{tranche: string, nombre: int}>
+     */
+    public function compterParTrancheAge(): array
+    {
+        $dates = $this->createQueryBuilder('p')
+            ->select('p.dateNaissance')
+            ->andWhere('p.actif = :actif')
+            ->setParameter('actif', true)
+            ->getQuery()
+            ->getArrayResult();
+
+        $tranches = [
+            '18-24 ans' => 0,
+            '25-30 ans' => 0,
+            '31-40 ans' => 0,
+            '41+ ans'   => 0,
+        ];
+
+        $aujourdhui = new \DateTimeImmutable('today');
+        foreach ($dates as $row) {
+            /** @var \DateTimeImmutable $dn */
+            $dn = $row['dateNaissance'];
+            $age = $dn->diff($aujourdhui)->y;
+            if ($age <= 24) {
+                $tranches['18-24 ans']++;
+            } elseif ($age <= 30) {
+                $tranches['25-30 ans']++;
+            } elseif ($age <= 40) {
+                $tranches['31-40 ans']++;
+            } else {
+                $tranches['41+ ans']++;
+            }
+        }
+
+        $resultat = [];
+        foreach ($tranches as $libelle => $nombre) {
+            $resultat[] = ['tranche' => $libelle, 'nombre' => $nombre];
+        }
+
+        return $resultat;
     }
 }

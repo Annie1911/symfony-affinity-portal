@@ -2,45 +2,146 @@
 {% block title %}Mes cœurs — Affinités{% endblock %}
 
 {% block body %}
-<h1>Mes cœurs</h1>
+<div class="page-header">
+    <div>
+        <h1>Mes cœurs &amp; matchs</h1>
+        <p class="page-subtitle">Gérez vos matchs mutuels, vos cœurs envoyés, vos cœurs reçus et vos blocages.</p>
+    </div>
+    <a class="btn-accent" href="{{ path('profil_decouvrir') }}">♥ Découvrir d'autres profils</a>
+</div>
 
-<section>
-    <h2>Mes matches</h2>
-    {% for coeur in matchs %}
-        <div class="carte">
-            {% include 'profil/_carte.html.twig' with {profil: coeur.destinataire} %}
-            <p>Match depuis le {{ coeur.dateEnvoi|date('d/m/Y') }}</p>
-        </div>
+{# Section 1 : Mes matchs #}
+<section class="coeurs-section">
+    <div class="section-title">
+        <h2 style="margin:0;">Mes matchs</h2>
+        <span class="count-pill count-pill-accent">{{ matchs|length }}</span>
+    </div>
+
+    {% if matchs is empty %}
+        <div class="empty-state">Aucun match pour le moment. Envoyez un cœur pour briser la glace !</div>
     {% else %}
-        <p>Aucun match pour le moment.</p>
-    {% endfor %}
+        <div class="cards">
+            {% for coeur in matchs %}
+                <article class="card">
+                    {% include 'profil/_carte.html.twig' with {profil: coeur.destinataire} %}
+                    <p class="card-date"><span class="badge match">♥ Match</span> depuis le {{ coeur.dateEnvoi|date('d/m/Y') }}</p>
+                    <div class="card-actions" style="border-top:0; padding-top:0;">
+                        <form method="post" action="{{ path('coeur_retirer', {id: coeur.id}) }}" style="display:inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('coeur_retirer_' ~ coeur.id) }}">
+                            <button type="submit" class="btn btn-refuse btn-sm">Retirer mon cœur</button>
+                        </form>
+                        <form method="post" action="{{ path('blocage_bloquer', {id: coeur.destinataire.id}) }}" style="display:inline; margin-left:auto;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('blocage_bloquer_' ~ coeur.destinataire.id) }}">
+                            <input type="hidden" name="retour" value="mes_coeurs">
+                            <button type="submit" class="btn btn-block btn-sm">⊘ Bloquer</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
 </section>
 
-<section>
-    <h2>Cœurs envoyés</h2>
-    {% for coeur in envoyes %}
-        <div class="carte">
-            {% include 'profil/_carte.html.twig' with {profil: coeur.destinataire} %}
-            <p>Envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
-            <form method="post" action="{{ path('coeur_retirer', {id: coeur.id}) }}" style="display:inline">
-                <input type="hidden" name="_token" value="{{ csrf_token('coeur_retirer_' ~ coeur.id) }}">
-                <button type="submit">Retirer</button>
-            </form>
-        </div>
+{# Section 2 : Cœurs reçus (avec Matcher, Refuser, Bloquer) #}
+<section class="coeurs-section">
+    <div class="section-title">
+        <h2 style="margin:0;">Cœurs reçus</h2>
+        <span class="count-pill">{{ recus|length }}</span>
+    </div>
+
+    {% if recus is empty %}
+        <div class="empty-state">Vous n'avez encore reçu aucun cœur.</div>
     {% else %}
-        <p>Vous n'avez encore envoyé aucun cœur.</p>
-    {% endfor %}
+        <div class="cards">
+            {% for coeur in recus %}
+                {% set emetteur = coeur.emetteur %}
+                {% set dejaMatch = matchIds[emetteur.id] ?? false %}
+                <article class="card">
+                    {% include 'profil/_carte.html.twig' with {profil: emetteur} %}
+                    <p class="card-date">Reçu le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+
+                    <div class="card-actions" style="border-top:0; padding-top:0;">
+                        {% if dejaMatch %}
+                            <span class="badge match">♥ Déjà matché</span>
+                        {% else %}
+                            <form method="post" action="{{ path('coeur_envoyer', {id: emetteur.id}) }}" style="display:inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('coeur_envoyer_' ~ emetteur.id) }}">
+                                <input type="hidden" name="retour" value="mes_coeurs">
+                                <button type="submit" class="btn btn-match btn-sm">♥ Matcher</button>
+                            </form>
+                            <form method="post" action="{{ path('coeur_refuser', {id: coeur.id}) }}" style="display:inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('coeur_refuser_' ~ coeur.id) }}">
+                                <button type="submit" class="btn btn-refuse btn-sm">✕ Refuser</button>
+                            </form>
+                        {% endif %}
+
+                        <form method="post" action="{{ path('blocage_bloquer', {id: emetteur.id}) }}" style="display:inline; margin-left:auto;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('blocage_bloquer_' ~ emetteur.id) }}">
+                            <input type="hidden" name="retour" value="mes_coeurs">
+                            <button type="submit" class="btn btn-block btn-sm">⊘ Bloquer</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
 </section>
 
-<section>
-    <h2>Cœurs reçus</h2>
-    {% for coeur in recus %}
-        <div class="carte">
-            {% include 'profil/_carte.html.twig' with {profil: coeur.emetteur} %}
-            <p>Reçu le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
-        </div>
+{# Section 3 : Cœurs envoyés #}
+<section class="coeurs-section">
+    <div class="section-title">
+        <h2 style="margin:0;">Cœurs envoyés</h2>
+        <span class="count-pill">{{ envoyes|length }}</span>
+    </div>
+
+    {% if envoyes is empty %}
+        <div class="empty-state">Vous n'avez encore envoyé aucun cœur.</div>
     {% else %}
-        <p>Vous n'avez encore reçu aucun cœur.</p>
-    {% endfor %}
+        <div class="cards">
+            {% for coeur in envoyes %}
+                <article class="card">
+                    {% include 'profil/_carte.html.twig' with {profil: coeur.destinataire} %}
+                    <p class="card-date">Envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+                    <div class="card-actions" style="border-top:0; padding-top:0;">
+                        <form method="post" action="{{ path('coeur_retirer', {id: coeur.id}) }}" style="display:inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('coeur_retirer_' ~ coeur.id) }}">
+                            <button type="submit" class="btn btn-refuse btn-sm">Retirer</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
 </section>
+
+{# Section 4 : Profils bloqués #}
+{% if bloques is not empty %}
+<section class="coeurs-section">
+    <div class="section-title">
+        <h2 style="margin:0;">Profils bloqués</h2>
+        <span class="count-pill">{{ bloques|length }}</span>
+    </div>
+
+    <div class="cards">
+        {% for blocage in bloques %}
+            <article class="card">
+                <div class="card-top">
+                    <div class="avatar" aria-hidden="true">{{ blocage.bloque.pseudo|slice(0, 1)|upper }}</div>
+                    <div class="card-identity">
+                        <h3>{{ blocage.bloque.pseudo }}</h3>
+                        <p class="card-date">Bloqué le {{ blocage.dateBlocage|date('d/m/Y') }}</p>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <form method="post" action="{{ path('blocage_debloquer', {id: blocage.bloque.id}) }}" style="display:inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('blocage_debloquer_' ~ blocage.bloque.id) }}">
+                        <input type="hidden" name="retour" value="mes_coeurs">
+                        <button type="submit" class="btn btn-outline btn-sm">Débloquer</button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}
