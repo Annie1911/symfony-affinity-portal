@@ -2,23 +2,53 @@
 {% block title %}Découvrir — Affinités{% endblock %}
 
 {% block body %}
-<h1>Découvrir</h1>
+<div class="page-header">
+    <div>
+        <h1>Découvrir des profils</h1>
+        <p class="page-subtitle">Trouvez de nouvelles personnes près de chez vous. Les profils déjà aimés ou bloqués sont masqués.</p>
+    </div>
+</div>
 
 <form method="get" action="{{ path('profil_decouvrir') }}" class="filtres">
-    <label>Ville <input name="ville" value="{{ ville }}"></label>
-    <label>Âge min <input type="number" name="ageMin" min="18" max="99" value="{{ ageMin ?? '' }}"></label>
-    <label>Âge max <input type="number" name="ageMax" min="18" max="99" value="{{ ageMax ?? '' }}"></label>
-    <button type="submit">Rechercher</button>
+    <div class="filter-field">
+        <label for="d-ville">Ville</label>
+        <input id="d-ville" type="text" name="ville" placeholder="Toutes les villes" value="{{ ville }}">
+    </div>
+    <div class="filter-field">
+        <label for="d-agemin">Âge min</label>
+        <input id="d-agemin" type="number" name="ageMin" min="18" max="99" placeholder="18" value="{{ ageMin ?? '' }}">
+    </div>
+    <div class="filter-field">
+        <label for="d-agemax">Âge max</label>
+        <input id="d-agemax" type="number" name="ageMax" min="18" max="99" placeholder="99" value="{{ ageMax ?? '' }}">
+    </div>
+    <button type="submit" class="btn-accent">Rechercher</button>
+    {% if ville != '' or ageMin is not null or ageMax is not null %}
+        <a class="btn btn-outline" href="{{ path('profil_decouvrir') }}">Tout afficher</a>
+    {% endif %}
 </form>
 
-{% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+{% if erreur %}
+    <div class="erreur">{{ erreur }}</div>
+{% endif %}
 
-{% for profil in profils %}
-    <div class="carte">
-        {% include 'profil/_carte.html.twig' with {profil: profil} %}
-        {% include 'profil/_bouton_coeur.html.twig' with {profil: profil} %}
-    </div>
-{% else %}
-    {% if not erreur %}<p>Aucun profil à découvrir.</p>{% endif %}
-{% endfor %}
+<div class="cards">
+    {% for profil in profils %}
+        <article class="card">
+            {% include 'profil/_carte.html.twig' with {profil: profil} %}
+            <div class="card-actions" style="border-top: 0; padding-top: 0;">
+                {% include 'profil/_bouton_coeur.html.twig' with {profil: profil, retour: 'decouvrir'} %}
+                <form method="post" action="{{ path('blocage_bloquer', {id: profil.id}) }}" style="display:inline; margin-left: auto;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('blocage_bloquer_' ~ profil.id) }}">
+                    <input type="hidden" name="retour" value="decouvrir">
+                    <button type="submit" class="btn btn-block btn-sm" title="Bloquer ce profil">⊘ Bloquer</button>
+                </form>
+            </div>
+        </article>
+    {% else %}
+        {% if not erreur %}
+            <div class="empty-state">Aucun profil à découvrir avec ces critères.</div>
+        {% endif %}
+    {% endfor %}
+</div>
 {% endblock %}

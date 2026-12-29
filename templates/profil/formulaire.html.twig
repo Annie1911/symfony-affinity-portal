@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ titre }} - Affinités{% endblock %}
+{% block title %}{{ titre }} — Affinités{% endblock %}
 
 {% block body %}
     <h1>{{ titre }}</h1>
@@ -9,27 +9,34 @@
         <div class="erreurs">{{ erreur }}</div>
     {% endfor %}
 
-    <form method="post" action="{{ path(action, parametres) }}">
-        <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+    <div class="form-card">
+        <form method="post" action="{{ path(action, parametres) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
 
-        <div class="form-row">
-            <label>Pseudo : <input type="text" name="pseudo" maxlength="50" required value="{{ valeurs.pseudo|default('') }}"></label>
-        </div>
+            <div class="form-row">
+                <label for="p-pseudo">Pseudo</label>
+                <input id="p-pseudo" type="text" name="pseudo" maxlength="50" required value="{{ valeurs.pseudo|default('') }}">
+            </div>
 
-        <div class="form-row">
-            <label>Date de naissance : <input type="date" name="dateNaissance" required value="{{ valeurs.dateNaissance|default('') }}"></label>
-        </div>
+            <div class="form-row">
+                <label for="p-date">Date de naissance (18 ans minimum)</label>
+                <input id="p-date" type="date" name="dateNaissance" required value="{{ valeurs.dateNaissance|default('') }}">
+            </div>
 
-        <div class="form-row">
-            <label>Ville : <input type="text" name="ville" maxlength="100" required value="{{ valeurs.ville|default('') }}"></label>
-        </div>
+            <div class="form-row">
+                <label for="p-ville">Ville</label>
+                <input id="p-ville" type="text" name="ville" maxlength="100" required value="{{ valeurs.ville|default('') }}">
+            </div>
 
-        <div class="form-row">
-            <label>Présentation : <textarea name="description" required>{{ valeurs.description|default('') }}</textarea></label>
-        </div>
+            <div class="form-row">
+                <label for="p-desc">Présentation</label>
+                <textarea id="p-desc" name="description" required>{{ valeurs.description|default('') }}</textarea>
+            </div>
 
-        <button type="submit" class="btn">Enregistrer</button>
-    </form>
-
-    <p><a href="{{ path('profil_index') }}">Retour à la liste</a></p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <button type="submit" class="btn-accent">Enregistrer</button>
+                <a class="btn btn-outline" href="{{ path('profil_index') }}">Annuler</a>
+            </div>
+        </form>
+    </div>
 {% endblock %}

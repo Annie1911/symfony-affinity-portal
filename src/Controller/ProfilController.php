@@ -3,27 +3,22 @@
 namespace App\Controller;
 
 use App\Entity\Profil;
-use App\Repository\ProfilRepository;
+use App\Repository\BlocageRepository;
 use App\Repository\CoeurRepository;
+use App\Repository\ProfilRepository;
+use App\Service\ProfilCourantService;
 use Doctrine\ORM\EntityManagerInterface;
-
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Gère l'affichage, la recherche, la création, la modification et la découverte des profils.
+ */
 #[Route('/profils')]
 class ProfilController extends AbstractController
 {
-
-
-    private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
-    {
-        $id = $request->getSession()->get('profil_id');
-        $profil = $id ? $repo->find($id) : null;
-        return ($profil && $profil->isActif()) ? $profil : null;
-    }
-
     #[Route('', name: 'profil_index', methods: ['GET'])]
     public function index(Request $request, ProfilRepository $repo): Response
     {
@@ -76,7 +71,6 @@ class ProfilController extends AbstractController
         ]);
     }
 
-
     #[Route('/{id<\d+>}/modifier', name: 'profil_modifier', methods: ['GET', 'POST'])]
     public function modifier(int $id, Request $request, ProfilRepository $repo, EntityManagerInterface $em): Response
     {
@@ -126,6 +120,8 @@ class ProfilController extends AbstractController
     }
 
     /**
+     * Valide les champs d'un profil (pseudo unique, ville, présentation et majorité >= 18 ans).
+     *
      * @return array{0: array<string, string>, 1: ?\DateTimeImmutable, 2: list<string>}
      */
     private function validerProfil(Request $request, ProfilRepository $repo, ?Profil $profilCourant): array
@@ -170,11 +166,54 @@ class ProfilController extends AbstractController
         return [$valeurs, $dateNaissance, $erreurs];
     }
 
+    #[Route('/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
+    public function show(
+        int $id,
+        ProfilCourantService $profilCourant,
+        ProfilRepository $repo,
+        CoeurRepository $coeurRepo,
+        BlocageRepository $blocageRepo,
+    ): Response {
+        $profil = $repo->find($id);
+        if (!$profil) {
+            throw $this->createNotFoundException('Profil introuvable');
+        }
+
+        $moi = $profilCourant->get();
+        $coeurEnvoye = null;
+        $coeurRecu = null;
+        $estBloque = false;
+        $mABloque = false;
+
+        if ($moi && $moi->getId() !== $profil->getId()) {
+            $coeurEnvoye = $coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]);
+            $coeurRecu = $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]);
+            $estBloque = (bool) $blocageRepo->findOneBy(['bloqueur' => $moi, 'bloque' => $profil]);
+            $mABloque = (bool) $blocageRepo->findOneBy(['bloqueur' => $profil, 'bloque' => $moi]);
+        }
+
+        return $this->render('profil/show.html.twig', [
+            'profil'      => $profil,
+            'moi'         => $moi,
+            'envoye'      => (bool) $coeurEnvoye,
+            'recu'        => (bool) $coeurRecu,
+            'match'       => $coeurEnvoye !== null && $coeurRecu !== null,
+            'coeurEnvoye' => $coeurEnvoye,
+            'coeurRecu'   => $coeurRecu,
+            'estBloque'   => $estBloque,
+            'mABloque'    => $mABloque,
+        ]);
+    }
 
     #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
-    public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
-    {
-        $moi = $this->profilCourant($request, $repo);
+    public function decouvrir(
+        Request $request,
+        ProfilCourantService $profilCourant,
+        ProfilRepository $repo,
+        CoeurRepository $coeurRepo,
+        BlocageRepository $blocageRepo,
+    ): Response {
+        $moi = $profilCourant->get();
         if (!$moi) {
             return $this->redirectToRoute('demo_connexion');
         }
@@ -190,10 +229,13 @@ class ProfilController extends AbstractController
             $erreur = 'L\'âge minimum ne peut pas dépasser l\'âge maximum.';
         }
 
-        $exclus = [$moi->getId()];
-        foreach ($coeurRepo->findBy(['emetteur' => $moi]) as $coeur) {
-            $exclus[] = $coeur->getDestinataire()->getId();
-        }
+        // Exclut soi-même, les profils déjà likés et les profils bloqués (dans les deux sens)
+        $exclus = array_merge(
+            [$moi->getId()],
+            $coeurRepo->findIdsDestinatairesEnvoyes($moi),
+            $blocageRepo->findIdsBloquesOuBloqueurs($moi),
+        );
+        $exclus = array_values(array_unique($exclus));
 
         $profils = $erreur ? [] : $repo->decouvrir($exclus, $ville, $ageMin, $ageMax);
 
@@ -203,31 +245,6 @@ class ProfilController extends AbstractController
             'ageMin'  => $ageMin,
             'ageMax'  => $ageMax,
             'erreur'  => $erreur,
-        ]);
-    }
-
-
-    #[Route('/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
-    {
-        $profil = $repo->find($id);
-        if (!$profil) {
-            throw $this->createNotFoundException('Profil introuvable');
-        }
-
-        $moi = $this->profilCourant($request, $repo);
-        $envoye = false; $recu = false;
-        if ($moi && $moi->getId() !== $profil->getId()) {
-            $envoye = (bool) $coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]);
-            $recu   = (bool) $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]);
-        }
-
-        return $this->render('profil/show.html.twig', [
-            'profil' => $profil,
-            'moi'    => $moi,
-            'envoye' => $envoye,
-            'recu'   => $recu,
-            'match'  => $envoye && $recu,
         ]);
     }
 }

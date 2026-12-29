@@ -1,25 +1,38 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Profils - {{ parent() }}{% endblock %}
+{% block title %}Profils — {{ parent() }}{% endblock %}
 
 {% block body %}
-    <h1>Profils actifs</h1>
-    <p><a class="btn" href="{{ path('profil_nouveau') }}">Nouveau profil</a></p>
+    <div class="page-header">
+        <div>
+            <h1>Profils actifs</h1>
+            <p class="page-subtitle">Explorez la communauté ou créez un nouveau profil.</p>
+        </div>
+        <a class="btn-accent" href="{{ path('profil_nouveau') }}">+ Nouveau profil</a>
+    </div>
 
-    <form method="get" action="{{ path('profil_index') }}" class="form-row">
-        <input type="text" name="ville" placeholder="Ville" value="{{ ville }}">
-        <input type="text" name="pseudo" placeholder="Pseudo" value="{{ pseudo }}">
+    <form method="get" action="{{ path('profil_index') }}" class="filter-bar">
+        <div class="filter-field">
+            <label for="f-ville">Ville</label>
+            <input id="f-ville" type="text" name="ville" placeholder="Ex : Brest, Rennes…" value="{{ ville }}">
+        </div>
+        <div class="filter-field">
+            <label for="f-pseudo">Pseudo</label>
+            <input id="f-pseudo" type="text" name="pseudo" placeholder="Rechercher un pseudo…" value="{{ pseudo }}">
+        </div>
         <button type="submit" class="btn">Rechercher</button>
+        {% if ville != '' or pseudo != '' %}
+            <a class="btn btn-outline" href="{{ path('profil_index') }}">Réinitialiser</a>
+        {% endif %}
     </form>
 
     <div class="cards">
         {% for profil in profils %}
-            <div>
+            <article class="card">
                 {{ include('profil/_carte.html.twig', {profil: profil}) }}
-                <p><a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a></p>
-            </div>
+            </article>
         {% else %}
-            <p>Aucun profil</p>
+            <div class="empty-state">Aucun profil ne correspond à votre recherche.</div>
         {% endfor %}
     </div>
 {% endblock %}
