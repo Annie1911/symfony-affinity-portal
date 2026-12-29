@@ -5,35 +5,64 @@ Un visiteur choisit un profil de démonstration en session, découvre d'autres p
 
 ---
 
-## 1. Comment fonctionne le site ?
+## 1. Lancer le projet 
 
-1. **Choix du profil courant (`/demo/connexion`)** : sans authentification , vous sélectionnez un profil actif (ex. `Lune29` ou `Pixel35`). 
-2. **Explorer & Découvrir (`/profils` et `/profils/decouvrir`)** :
-   - `/profils` liste tous les profils actifs (avec recherche par ville/pseudo et création de profil).
-   - `/profils/decouvrir` affiche uniquement les profils que vous n'avez **pas encore aimés** et qui ne sont **ni bloqués par vous, ni bloqueurs**, avec filtres par ville et âge min/max (18–99 ans).
-3. **Envoyer un cœur, Matcher, Refuser, Bloquer** :
-   - **♥ Envoyer un cœur** (`POST /profils/{id}/coeur`) : enregistre un `Coeur` unique (`emetteur` → `destinataire`). Si l'autre profil vous a déjà envoyé un cœur, c'est un **Match** !
-   - **♥ Matcher** : sur la page **Mes cœurs** (`/mes-coeurs`, section *Cœurs reçus*) ou sur la fiche d'un profil qui vous a envoyé un cœur, un bouton permet de renvoyer un cœur en un clic pour créer le match.
-   - **✕ Refuser** (`POST /coeurs/{id}/refuser`) : supprime un cœur reçu sans bloquer l'émetteur.
-   - **Retirer mon cœur** (`POST /coeurs/{id}/retirer`) : annule un cœur envoyé (et supprime le match associé).
-   - **⊘ Bloquer / Débloquer** (`POST /profils/{id}/bloquer`, `POST /profils/{id}/debloquer`) : enregistre un `Blocage`, supprime les cœurs dans les deux sens et masque mutuellement les deux profils dans *Découvrir*.
-4. **Statistiques (`/statistiques`)** : affiche les compteurs globaux (profils actifs, cœurs, matchs), deux graphiques SVG responsifs (répartition par ville + historique des 7 derniers jours) et les tableaux détaillés.
+### Prérequis
+- Docker Desktop installé et démarré.
+- Git installé.
 
----
-
-## 2. Lancer le projet 
-
-> **Important (performance sous Windows)** : `Dockerfile` active **PHP OPcache** + `realpath_cache`, et `docker-compose.yml` place `var/cache` et `var/log` dans un volume Docker Linux natif (`symfony_var`) pour éviter la latence de lecture/écriture NTFS. Reconstruisez l'image au premier lancement après mise à jour :
+### Étape 1 — Cloner le projet
 
 ```bash
-cd Pj_Affinity
+git clone https://github.com/Annie1911/symfony-affinity-portal.git
+cd symfony-affinity-portal
+```
+
+### Étape 2 — Démarrer Docker
+
+Depuis la racine du projet :
+
+```bash
 docker-compose up -d --build
+```
+
+### Étape 3 — Configurer la base de données
+
+Créer le fichier `apptuteur/.env.local` 
+
+Y ajouter :
+
+```dotenv
+DATABASE_URL="mysql://user:password@db:3306/symfony_db?serverVersion=8.0&charset=utf8mb4"
+```
+
+### Étape 4 — Installer les dépendances Symfony
+
+
+```bash
 docker exec -it symfony_app bash
 cd /var/www/apptuteur
-php bin/console doctrine:migrations:migrate 
+composer install
+```
+
+### Étape 5 — Initialiser la base de données
+
+Toujours dans le conteneur, exécuter :
+
+```bash
+php bin/console doctrine:migrations:migrate
 php bin/console doctrine:schema:validate
 php bin/console app:charger-profiles
-exit
+```
+
+### Étape 6 — Accéder à l'application
+
+- Site web : http://localhost:8000
+- phpMyAdmin : http://localhost:8081
+- Utilisateur : `user`
+- Mot de passe : `password`
+- Base de données : `symfony_db`
+
 ```
 
 > **En cas de base partiellement migrée** : si vous aviez déjà lancé le projet avant l'ajout de la migration `profil`, exécutez `docker-compose down -v` puis relancez les commandes ci-dessus.
@@ -44,7 +73,7 @@ Accès :
 
 ---
 
-## 3. Comment tester toutes les fonctionnalités (Scénario pas à pas)
+## 2. Comment tester toutes les fonctionnalités (Scénario pas à pas)
 
 1. Ouvrez `http://localhost:8000` : vérifiez la page d'accueil, le widget interactif *Lune29 ♥ Pixel35* et le menu responsive.
 2. Cliquez sur **Choisir un profil** (`/demo/connexion`) et sélectionnez **Lune29**. Vérifiez que `Lune29` apparaît dans la barre de navigation.
