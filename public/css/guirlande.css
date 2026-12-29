@@ -1,78 +1,157 @@
-body[data-app="affinites"] .nav { overflow: visible; }
+/* Menu guirlande retravaille pour Affinites */
 
-.nav .guirlande {
+.guirlande {
     position: relative;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1.25rem 0.75rem;
     display: flex;
-    flex: 1 0 100%;
     flex-wrap: wrap;
-    justify-content: space-around;
+    justify-content: center;
     align-items: flex-start;
-    gap: 0 1rem;
-    padding-bottom: .5rem;
-    border-top: 2px solid #3d5a45;
+    gap: 0.75rem 1.75rem;
+    border-top: 2px solid var(--secondary);
+    background: linear-gradient(180deg, #F6F1E9 0%, #FFFFFF 100%);
 }
 
-.nav .guirlande > * {
-    --fil: 28px;
+.guirlande > a {
+    --fil: 14px;
+    --inclinaison: -1.4deg;
     position: relative;
-    margin: var(--fil) 0 0;
-    padding: .55rem 1.1rem;
-    border: 2px solid var(--affinites);
-    border-radius: 10px 10px 22px 22px;
-    background: #fff;
-    color: #35162b;
+    margin-top: var(--fil);
+    padding: 0.44rem 1.05rem;
+    border: 1px solid var(--border-warm);
+    border-radius: 6px 6px 14px 14px;
+    background: var(--surface);
+    color: var(--secondary);
+    font-size: 0.88rem;
+    font-weight: 700;
     text-decoration: none;
-    font-weight: 600;
+    box-shadow: 0 3px 8px rgba(30, 27, 24, 0.07);
+    transform: rotate(var(--inclinaison));
     transform-origin: 50% calc(-1 * var(--fil));
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.22s ease;
 }
-.nav .guirlande > :nth-child(2n) { --fil: 52px; }
-.nav .guirlande > :nth-child(3n) { --fil: 38px; }
-.nav .guirlande > a.active { background: var(--affinites); color: #fff; }
 
-.nav .guirlande > *::before {
+.guirlande > a:nth-child(2n) {
+    --fil: 24px;
+    --inclinaison: 1.5deg;
+}
+
+.guirlande > a:nth-child(3n) {
+    --fil: 17px;
+    --inclinaison: -0.8deg;
+}
+
+.guirlande > a::before {
     content: "";
     position: absolute;
     left: 50%;
-    bottom: calc(100% + 2px);
-    width: 2px;
+    bottom: 100%;
+    width: 1.5px;
     height: var(--fil);
-    margin-left: -1px;
-    background: #3d5a45;
+    margin-left: -0.75px;
+    background: var(--secondary);
+    opacity: 0.75;
 }
-.nav .guirlande > *::after {
+
+.guirlande > a::after {
     content: "♥";
     position: absolute;
     left: 50%;
-    top: calc(-1 * var(--fil) - 15px);
+    top: calc(-1 * var(--fil) - 9px);
     transform: translateX(-50%);
-    color: var(--affinites);
-    font-size: 1.2rem;
-    line-height: 1.4;
+    color: var(--accent);
+    font-size: 0.78rem;
+    line-height: 1;
 }
 
-.nav.tombe .guirlande > * { animation: chute 1.8s both; }
-.nav.tombe .guirlande > :nth-child(2) { animation-delay: .12s; }
-.nav.tombe .guirlande > :nth-child(3) { animation-delay: .24s; }
-.nav.tombe .guirlande > :nth-child(4) { animation-delay: .36s; }
-.nav.tombe .guirlande > :nth-child(5) { animation-delay: .48s; }
-.nav .guirlande > :hover { animation: balance 1s ease-in-out; }
+.guirlande > a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    animation: balance 0.9s ease-in-out;
+}
+
+.guirlande > a.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(230, 57, 99, 0.25);
+}
+
+.guirlande > a.active:hover {
+    color: #fff;
+}
+
+/* Chute douce uniquement lors de l'arrivee sur Affinites */
+.site-header.tombe .guirlande > a {
+    animation: chute 1.3s both;
+}
+
+.site-header.tombe .guirlande > a:nth-child(2) { animation-delay: 0.08s; }
+.site-header.tombe .guirlande > a:nth-child(3) { animation-delay: 0.16s; }
+.site-header.tombe .guirlande > a:nth-child(4) { animation-delay: 0.24s; }
+.site-header.tombe .guirlande > a:nth-child(5) { animation-delay: 0.32s; }
 
 @keyframes chute {
-    0%   { opacity: 0; transform: translateY(-220px) rotate(0); animation-timing-function: cubic-bezier(.5, 0, 1, 1); }
-    1%   { opacity: 1; }
-    35%  { transform: translateY(16px) rotate(9deg); animation-timing-function: ease-out; }
-    48%  { transform: translateY(-10px) rotate(-7deg); }
-    62%  { transform: translateY(5px) rotate(5deg); }
-    76%  { transform: translateY(-2px) rotate(-3deg); }
-    88%  { transform: translateY(0) rotate(1.5deg); }
-    100% { opacity: 1; transform: none; }
+    0% {
+        opacity: 0;
+        transform: translateY(-60px) rotate(0deg);
+    }
+    45% {
+        opacity: 1;
+        transform: translateY(6px) rotate(5deg);
+    }
+    72% {
+        transform: translateY(-3px) rotate(-3deg);
+    }
+    100% {
+        opacity: 1;
+        transform: rotate(var(--inclinaison));
+    }
 }
+
 @keyframes balance {
-    25% { transform: rotate(6deg); }
-    55% { transform: rotate(-4deg); }
-    80% { transform: rotate(2deg); }
+    25% { transform: rotate(4deg); }
+    60% { transform: rotate(-3deg); }
+    85% { transform: rotate(1.5deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .nav.tombe .guirlande > *, .nav .guirlande > :hover { animation: none; }
+    .site-header.tombe .guirlande > a,
+    .guirlande > a:hover {
+        animation: none;
+    }
+}
+
+/* Sur mobile, le menu se replie proprement dans le tiroir sans fils suspendus */
+@media (max-width: 768px) {
+    .guirlande {
+        border-top: 0;
+        background: transparent;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .guirlande > a {
+        margin-top: 0;
+        padding: 0.55rem 0.75rem;
+        border-radius: var(--radius-sm);
+        text-align: center;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .guirlande > a::before,
+    .guirlande > a::after {
+        display: none;
+    }
+
+    .guirlande > a:hover,
+    .site-header.tombe .guirlande > a {
+        animation: none;
+        transform: none;
+    }
 }

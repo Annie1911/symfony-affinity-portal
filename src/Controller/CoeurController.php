@@ -3,35 +3,38 @@
 namespace App\Controller;
 
 use App\Entity\Coeur;
-use App\Entity\Profil;
+use App\Repository\BlocageRepository;
 use App\Repository\CoeurRepository;
 use App\Repository\ProfilRepository;
+use App\Service\ProfilCourantService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Gère l'envoi, l'affichage, le retrait et le refus des cœurs et des matchs.
+ */
 class CoeurController extends AbstractController
 {
-    private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
-    {
-        $id = $request->getSession()->get('profil_id');
-        $profil = $id ? $repo->find($id) : null;
-        return ($profil && $profil->isActif()) ? $profil : null;
-    }
-
     #[Route('/profils/{id<\d+>}/coeur', name: 'coeur_envoyer', methods: ['POST'])]
-    public function envoyer(int $id, Request $request, ProfilRepository $profilRepo,
-                            CoeurRepository $coeurRepo, EntityManagerInterface $em): Response
-    {
-        if (!$this->isCsrfTokenValid('coeur_envoyer_' . $id, $request->request->get('_token'))) {
+    public function envoyer(
+        int $id,
+        Request $request,
+        ProfilCourantService $profilCourant,
+        ProfilRepository $profilRepo,
+        CoeurRepository $coeurRepo,
+        BlocageRepository $blocageRepo,
+        EntityManagerInterface $em,
+    ): Response {
+        if (!$this->isCsrfTokenValid('coeur_envoyer_' . $id, (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide');
         }
 
-        $moi = $this->profilCourant($request, $profilRepo);
+        $moi = $profilCourant->get();
         if (!$moi) {
-            $this->addFlash('success', 'Choisissez d\'abord un profil.');
+            $this->addFlash('error', 'Choisissez d\'abord un profil.');
             return $this->redirectToRoute('demo_connexion');
         }
 
@@ -41,12 +44,17 @@ class CoeurController extends AbstractController
         }
 
         if ($cible->getId() === $moi->getId()) {
-            $this->addFlash('success', 'Impossible de s\'envoyer un cœur à soi-même.');
+            $this->addFlash('error', 'Impossible de s\'envoyer un cœur à soi-même.');
+            return $this->redirectToRoute('profil_show', ['id' => $id]);
+        }
+
+        if ($blocageRepo->estBloqueEntre($moi, $cible)) {
+            $this->addFlash('error', 'Action impossible : un blocage existe entre ces deux profils.');
             return $this->redirectToRoute('profil_show', ['id' => $id]);
         }
 
         if ($coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $cible])) {
-            $this->addFlash('success', 'Cœur déjà envoyé.');
+            $this->addFlash('error', 'Cœur déjà envoyé.');
             return $this->redirectToRoute('profil_show', ['id' => $id]);
         }
 
@@ -63,35 +71,57 @@ class CoeurController extends AbstractController
             $this->addFlash('success', 'Cœur envoyé à ' . $cible->getPseudo() . '.');
         }
 
+        $retour = $request->request->get('retour');
+        if ($retour === 'mes_coeurs') {
+            return $this->redirectToRoute('coeur_mes_coeurs');
+        }
+        if ($retour === 'decouvrir') {
+            return $this->redirectToRoute('profil_decouvrir');
+        }
+
         return $this->redirectToRoute('profil_show', ['id' => $id]);
     }
 
     #[Route('/mes-coeurs', name: 'coeur_mes_coeurs', methods: ['GET'])]
-    public function mesCoeurs(Request $request, ProfilRepository $profilRepo,
-                             CoeurRepository $coeurRepo): Response
-    {
-        $moi = $this->profilCourant($request, $profilRepo);
+    public function mesCoeurs(
+        ProfilCourantService $profilCourant,
+        CoeurRepository $coeurRepo,
+        BlocageRepository $blocageRepo,
+    ): Response {
+        $moi = $profilCourant->get();
         if (!$moi) {
             return $this->redirectToRoute('demo_connexion');
         }
 
+        $matchs = $coeurRepo->findMatchs($moi);
+        $matchIds = [];
+        foreach ($matchs as $m) {
+            $matchIds[$m->getDestinataire()->getId()] = true;
+        }
+
         return $this->render('coeur/mes_coeurs.html.twig', [
             'moi'      => $moi,
-            'matchs'   => $coeurRepo->findMatchs($moi),
-            'envoyes'  => $coeurRepo->findBy(['emetteur' => $moi], ['dateEnvoi' => 'DESC']),
-            'recus'    => $coeurRepo->findBy(['destinataire' => $moi], ['dateEnvoi' => 'DESC']),
+            'matchs'   => $matchs,
+            'matchIds' => $matchIds,
+            'envoyes'  => $coeurRepo->findEnvoyesAvecDestinataire($moi),
+            'recus'    => $coeurRepo->findRecusAvecEmetteur($moi),
+            'bloques'  => $blocageRepo->findBlocagesParBloqueur($moi),
         ]);
     }
 
     #[Route('/coeurs/{id<\d+>}/retirer', name: 'coeur_retirer', methods: ['POST'])]
-    public function retirer(int $id, Request $request, ProfilRepository $profilRepo,
-                            CoeurRepository $coeurRepo, EntityManagerInterface $em): Response
-    {
-        if (!$this->isCsrfTokenValid('coeur_retirer_' . $id, $request->request->get('_token'))) {
+    public function retirer(
+        int $id,
+        Request $request,
+        ProfilCourantService $profilCourant,
+        CoeurRepository $coeurRepo,
+        EntityManagerInterface $em,
+    ): Response {
+        if (!$this->isCsrfTokenValid('coeur_retirer_' . $id, (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide');
         }
 
-        $moi = $this->profilCourant($request, $profilRepo);
+        $moi = $profilCourant->get();
         if (!$moi) {
             return $this->redirectToRoute('demo_connexion');
         }
@@ -107,6 +137,48 @@ class CoeurController extends AbstractController
         $em->remove($coeur);
         $em->flush();
         $this->addFlash('success', 'Cœur retiré.');
+
+        if ($request->request->get('retour') === 'show') {
+            return $this->redirectToRoute('profil_show', ['id' => $coeur->getDestinataire()->getId()]);
+        }
+
+        return $this->redirectToRoute('coeur_mes_coeurs');
+    }
+
+    /**
+     * Permet de refuser (supprimer) un cœur reçu sans bloquer la personne.
+     */
+    #[Route('/coeurs/{id<\d+>}/refuser', name: 'coeur_refuser', methods: ['POST'])]
+    public function refuser(
+        int $id,
+        Request $request,
+        ProfilCourantService $profilCourant,
+        CoeurRepository $coeurRepo,
+        EntityManagerInterface $em,
+    ): Response {
+        if (!$this->isCsrfTokenValid('coeur_refuser_' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide');
+        }
+
+        $moi = $profilCourant->get();
+        if (!$moi) {
+            return $this->redirectToRoute('demo_connexion');
+        }
+
+        $coeur = $coeurRepo->find($id);
+        if (!$coeur) {
+            throw $this->createNotFoundException('Cœur introuvable');
+        }
+        if ($coeur->getDestinataire()->getId() !== $moi->getId()) {
+            throw $this->createAccessDeniedException('Vous ne pouvez refuser que les cœurs que vous avez reçus.');
+        }
+
+        $emetteurPseudo = $coeur->getEmetteur()->getPseudo();
+        $em->remove($coeur);
+        $em->flush();
+
+        $this->addFlash('success', 'Cœur de ' . $emetteurPseudo . ' refusé.');
+
         return $this->redirectToRoute('coeur_mes_coeurs');
     }
 }

@@ -1,4 +1,7 @@
 <form method="post" action="{{ path('coeur_envoyer', {id: profil.id}) }}" style="display:inline">
     <input type="hidden" name="_token" value="{{ csrf_token('coeur_envoyer_' ~ profil.id) }}">
-    <button type="submit" class="btn-coeur">♥ Envoyer un cœur</button>
+    {% if retour is defined %}
+        <input type="hidden" name="retour" value="{{ retour }}">
+    {% endif %}
+    <button type="submit" class="btn-coeur btn-sm">♥ Envoyer un cœur</button>
 </form>
