@@ -170,6 +170,30 @@ class ProfilController extends AbstractController
         return [$valeurs, $dateNaissance, $erreurs];
     }
 
+    #[Route('/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
+    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
+    {
+        $profil = $repo->find($id);
+        if (!$profil) {
+            throw $this->createNotFoundException('Profil introuvable');
+        }
+
+        $moi = $this->profilCourant($request, $repo);
+        $envoye = false; $recu = false;
+        if ($moi && $moi->getId() !== $profil->getId()) {
+            $envoye = (bool) $coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]);
+            $recu   = (bool) $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]);
+        }
+
+        return $this->render('profil/show.html.twig', [
+            'profil' => $profil,
+            'moi'    => $moi,
+            'envoye' => $envoye,
+            'recu'   => $recu,
+            'match'  => $envoye && $recu,
+        ]);
+    }
+
 
     #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
     public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
@@ -206,28 +230,4 @@ class ProfilController extends AbstractController
         ]);
     }
 
-
-    #[Route('/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
-    {
-        $profil = $repo->find($id);
-        if (!$profil) {
-            throw $this->createNotFoundException('Profil introuvable');
-        }
-
-        $moi = $this->profilCourant($request, $repo);
-        $envoye = false; $recu = false;
-        if ($moi && $moi->getId() !== $profil->getId()) {
-            $envoye = (bool) $coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]);
-            $recu   = (bool) $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]);
-        }
-
-        return $this->render('profil/show.html.twig', [
-            'profil' => $profil,
-            'moi'    => $moi,
-            'envoye' => $envoye,
-            'recu'   => $recu,
-            'match'  => $envoye && $recu,
-        ]);
-    }
 }

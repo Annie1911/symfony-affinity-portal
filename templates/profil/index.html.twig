@@ -16,7 +16,6 @@
         {% for profil in profils %}
             <div>
                 {{ include('profil/_carte.html.twig', {profil: profil}) }}
-                <p><a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a></p>
             </div>
         {% else %}
             <p>Aucun profil</p>

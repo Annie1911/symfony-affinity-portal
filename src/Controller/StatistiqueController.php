@@ -14,10 +14,10 @@ class StatistiqueController extends AbstractController
     public function index(ProfilRepository $profilRepo, CoeurRepository $coeurRepo): Response
     {
         return $this->render('statistique/index.html.twig', [
-            'profilsActifs' => $profilRepo->count(['actif' => true]),
-            'totalCoeurs'   => $coeurRepo->count([]),
-            'parVille'      => $profilRepo->compterParVille(),
-            'plusAimes'     => $coeurRepo->lesPlusAimes(3),
+            'nbActifs'   => $profilRepo->count(['actif' => true]),
+            'nbCoeurs'   => $coeurRepo->count([]),
+            'parVille'   => $profilRepo->compterParVille(),
+            'topAimes'   => $coeurRepo->lesPlusAimes(),
         ]);
     }
 }
