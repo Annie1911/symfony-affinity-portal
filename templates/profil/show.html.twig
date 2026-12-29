@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ profil.pseudo }} — Affinités{% endblock %}
+
+{% block body %}
+<div class="profile-hero">
+    <div class="profile-hero-header">
+        <div class="avatar avatar-lg avatar-accent" aria-hidden="true">
+            {{ profil.pseudo|slice(0, 1)|upper }}
+        </div>
+        <div class="profile-hero-info">
+            <h1>{{ profil.pseudo }}</h1>
+            <div class="card-meta">
+                <span class="pill">{{ profil.age }} ans</span>
+                <span class="pill">{{ profil.ville }}</span>
+                <span class="pill">Inscrit·e le {{ profil.dateInscription|date('d/m/Y') }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-bio">
+        {{ profil.description|nl2br }}
+    </div>
+
+    {% if moi and moi.id != profil.id %}
+        <div style="margin-bottom: 1rem;">
+            {% if estBloque %}
+                <span class="badge badge-warning">⊘ Vous avez bloqué ce profil.</span>
+            {% elseif mABloque %}
+                <span class="badge badge-warning">Ce profil n'est pas disponible pour les échanges.</span>
+            {% elseif match %}
+                <span class="badge match">♥ C'est un match ! Vous vous êtes envoyé un cœur.</span>
+            {% elseif envoye %}
+                <span class="badge badge-accent">♥ Vous lui avez envoyé un cœur.</span>
+            {% elseif recu %}
+                <span class="badge badge-accent">♥ Ce profil vous a envoyé un cœur !</span>
+            {% endif %}
+        </div>
+
+        <div class="profile-actions-bar">
+            {% if estBloque %}
+                <form method="post" action="{{ path('blocage_debloquer', {id: profil.id}) }}" style="display:inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('blocage_debloquer_' ~ profil.id) }}">
+                    <button type="submit" class="btn btn-outline">Débloquer ce profil</button>
+                </form>
+            {% elseif not mABloque %}
+                {% if not envoye and recu %}
+                    {# Bouton Matcher en retour + Refuser #}
+                    <form method="post" action="{{ path('coeur_envoyer', {id: profil.id}) }}" style="display:inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('coeur_envoyer_' ~ profil.id) }}">
+                        <button type="submit" class="btn btn-match">♥ Matcher en retour</button>
+                    </form>
+                    <form method="post" action="{{ path('coeur_refuser', {id: coeurRecu.id}) }}" style="display:inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('coeur_refuser_' ~ coeurRecu.id) }}">
+                        <button type="submit" class="btn btn-refuse">✕ Refuser</button>
+                    </form>
+                {% elseif not envoye %}
+                    {% include 'profil/_bouton_coeur.html.twig' with {profil: profil} %}
+                {% elseif coeurEnvoye %}
+                    <form method="post" action="{{ path('coeur_retirer', {id: coeurEnvoye.id}) }}" style="display:inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('coeur_retirer_' ~ coeurEnvoye.id) }}">
+                        <input type="hidden" name="retour" value="show">
+                        <button type="submit" class="btn btn-refuse btn-sm">Retirer mon cœur</button>
+                    </form>
+                {% endif %}
+
+                <form method="post" action="{{ path('blocage_bloquer', {id: profil.id}) }}" style="display:inline; margin-left: auto;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('blocage_bloquer_' ~ profil.id) }}">
+                    <button type="submit" class="btn btn-block btn-sm">⊘ Bloquer</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="profile-actions-bar">
+        <a class="btn btn-navy btn-sm" href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier le profil</a>
+        <a class="btn btn-outline btn-sm" href="{{ path('profil_index') }}">← Retour aux profils</a>
+    </div>
+</div>
+{% endblock %}

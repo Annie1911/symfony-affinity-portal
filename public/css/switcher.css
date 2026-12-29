@@ -1,0 +1,44 @@
+/* Selecteur d'application (App Tuteur / Affinites) */
+@view-transition {
+    navigation: auto;
+}
+
+.switcher {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--bg-cream, #FAF7F2);
+    border: 1px solid var(--border-warm, #E4DDD2);
+}
+
+.switcher a {
+    margin: 0;
+    padding: 0.28rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    color: var(--text-muted, #665F58);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.switcher a:hover {
+    color: var(--secondary, #1E3A2F);
+}
+
+.switcher a[aria-current] {
+    color: #fff;
+    background: var(--secondary, #1E3A2F);
+    view-transition-name: pastille;
+}
+
+body[data-app="tuteur"] .switcher a[aria-current] {
+    background: #1E3A2F;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
