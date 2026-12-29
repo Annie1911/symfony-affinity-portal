@@ -2,56 +2,79 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap">
     <link rel="stylesheet" href="{{ asset('css/accueil.css') }}">
 {% endblock %}
 
 {% block body %}
 <div class="accueil">
     <section class="intro">
-        <div>
+        <div class="intro-texte">
+            <span class="intro-kicker">Rencontres locales entre adultes</span>
             <h1>Un cœur envoyé, un cœur rendu.</h1>
-            <p>Parcourez les profils .Envoyez un cœur à la personne qui vous plaît. Si elle vous en envoie un aussi, vous vous êtes trouvés. Et c’est un match.</p>
+            <p>Parcourez les profils près de chez vous, envoyez un cœur à la personne qui vous plaît, et découvrez vos matchs mutuels en toute simplicité.</p>
 
-            {% if app.session.get('profil_pseudo') %}
-                <a class="bouton" href="{{ path('profil_decouvrir') }}">Découvrir des profils</a>
-                <a class="lien" href="{{ path('coeur_mes_coeurs') }}">Voir mes cœurs</a>
-            {% else %}
-                <a class="bouton" href="{{ path('demo_connexion') }}">Choisir un profil</a>
-                <a class="lien" href="{{ path('profil_index') }}">Voir les profils</a>
-            {% endif %}
+            <div class="intro-actions">
+                {% if app.session.get('profil_pseudo') %}
+                    <a class="bouton" href="{{ path('profil_decouvrir') }}">♥ Découvrir des profils</a>
+                    <a class="lien" href="{{ path('coeur_mes_coeurs') }}">Voir mes cœurs</a>
+                {% else %}
+                    <a class="bouton" href="{{ path('demo_connexion') }}">♥ Choisir un profil</a>
+                    <a class="lien" href="{{ path('profil_index') }}">Parcourir les profils</a>
+                {% endif %}
+            </div>
         </div>
 
-        <div class="exemple">
-            <input type="checkbox" id="rendre">
-            <div class="duo">
-                <div class="carte lune"><strong>Lune29</strong><span>a envoyé un cœur</span></div>
-                <div class="carte pixel">
-                    <strong>Pixel35</strong>
-                    <span class="avant">n’a pas encore répondu</span>
-                    <span class="apres">a envoyé un cœur aussi</span>
+        <div class="scene-carte">
+            <div class="scene-coeurs" aria-hidden="true">
+                <div class="pendu gauche">
+                    <svg viewBox="0 0 32 30" width="38" height="36">
+                        <path d="M16 28C16 28 3 19.5 3 10.5C3 6.2 6.4 3 10.5 3C13 3 15.1 4.2 16 6C16.9 4.2 19 3 21.5 3C25.6 3 29 6.2 29 10.5C29 19.5 16 28 16 28Z"/>
+                    </svg>
                 </div>
-                <span class="coeur" aria-hidden="true">♥</span>
+                <div class="pendu droite">
+                    <svg viewBox="0 0 32 30" width="32" height="30">
+                        <path d="M16 28C16 28 3 19.5 3 10.5C3 6.2 6.4 3 10.5 3C13 3 15.1 4.2 16 6C16.9 4.2 19 3 21.5 3C25.6 3 29 6.2 29 10.5C29 19.5 16 28 16 28Z"/>
+                    </svg>
+                </div>
             </div>
-            <label for="rendre">
-                <span class="avant">Essayer : répondre avec Pixel35</span>
-                <span class="apres">C’est un match ! Recommencer</span>
-            </label>
+
+            <div class="exemple">
+                <input type="checkbox" id="rendre">
+                <div class="duo">
+                    <div class="carte lune">
+                        <strong>Lune29</strong>
+                        <span>a envoyé un cœur</span>
+                    </div>
+                    <span class="coeur" aria-hidden="true">♥</span>
+                    <div class="carte pixel">
+                        <strong>Pixel35</strong>
+                        <span class="avant">n’a pas encore répondu</span>
+                        <span class="apres">a envoyé un cœur aussi !</span>
+                    </div>
+                </div>
+                <label for="rendre">
+                    <span class="avant">Essayer : répondre avec Pixel35</span>
+                    <span class="apres">♥ C’est un match ! Recommencer</span>
+                </label>
+            </div>
         </div>
     </section>
 
     <dl class="regles">
         <div>
+            <span class="regle-num">01</span>
             <dt>Un seul cœur par personne</dt>
-            <dd>Impossible d’insister : un profil ne reçoit votre cœur qu’une fois.</dd>
+            <dd>Impossible d’insister : un profil ne reçoit votre cœur qu’une seule fois, dans le respect de chacun.</dd>
         </div>
         <div>
-            <dt>Vous pouvez changer d’avis</dt>
-            <dd>Retirez un cœur quand vous voulez, le match disparaît avec lui.</dd>
+            <span class="regle-num">02</span>
+            <dt>Matcher, refuser ou bloquer</dt>
+            <dd>Répondez à un cœur reçu en un clic, refusez-le poliment ou bloquez un profil indésirable.</dd>
         </div>
         <div>
+            <span class="regle-num">03</span>
             <dt>Cherchez près de chez vous</dt>
-            <dd>Filtrez par ville et par tranche d’âge, entre majeurs uniquement.</dd>
+            <dd>Filtrez par ville et par tranche d’âge, entre profils majeurs uniquement.</dd>
         </div>
     </dl>
 </div>

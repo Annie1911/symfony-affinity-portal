@@ -2,22 +2,190 @@
 {% block title %}Statistiques — Affinités{% endblock %}
 
 {% block body %}
-<h1>Statistiques</h1>
-<p><strong>{{ nbActifs }}</strong> profils actifs — <strong>{{ nbCoeurs }}</strong> cœurs envoyés.</p>
+<div class="page-header">
+    <div>
+        <h1>Statistiques de la plateforme</h1>
+        <p class="page-subtitle">Vue d'ensemble des profils actifs, de l'activité récente et des affinités.</p>
+    </div>
+</div>
 
-<h2>Par ville</h2>
-<table>
-    <tr><th>Ville</th><th>Nombre</th></tr>
-    {% for ligne in parVille %}
-        <tr><td>{{ ligne.ville }}</td><td>{{ ligne.nombre }}</td></tr>
-    {% endfor %}
-</table>
+{# Cartes KPI #}
+<div class="kpi-grid">
+    <div class="kpi-card kpi-card-navy">
+        <div class="kpi-value">{{ nbActifs }}</div>
+        <div class="kpi-label">Profils actifs</div>
+    </div>
+    <div class="kpi-card kpi-card-accent">
+        <div class="kpi-value">{{ nbCoeurs }}</div>
+        <div class="kpi-label">Cœurs envoyés</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-value" style="color: var(--match);">{{ nbMatchs }}</div>
+        <div class="kpi-label">Matchs mutuels</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-value">{{ tauxMatch }} %</div>
+        <div class="kpi-label">Taux de réciprocité</div>
+    </div>
+</div>
 
-<h2>Top 3 des profils les plus aimés</h2>
-<table>
-    <tr><th>Pseudo</th><th>Cœurs reçus</th></tr>
-    {% for ligne in topAimes %}
-        <tr><td>{{ ligne.pseudo }}</td><td>{{ ligne.nombre }}</td></tr>
-    {% endfor %}
-</table>
+<div class="charts-grid">
+    {# Graphique 1 : Courbe historique sur 10 jours #}
+    <div class="chart-card chart-card-wide">
+        <h2>Historique des cœurs (10 derniers jours)</h2>
+        <p class="chart-subtitle">Évolution quotidienne des cœurs envoyés sur la plateforme</p>
+
+        {% set maxJour = 1 %}
+        {% for h in historique %}
+            {% if h.nombre > maxJour %}{% set maxJour = h.nombre %}{% endif %}
+        {% endfor %}
+
+        {% set pts = '' %}
+        {% set areaPts = '' %}
+        {% for h in historique %}
+            {% set x = 48 + loop.index0 * 75 %}
+            {% set y = (175 - ((h.nombre / maxJour) * 140))|round(1) %}
+            {% set pts = pts ~ x ~ ',' ~ y ~ ' ' %}
+            {% if loop.first %}
+                {% set areaPts = x ~ ',175 ' ~ x ~ ',' ~ y ~ ' ' %}
+            {% else %}
+                {% set areaPts = areaPts ~ x ~ ',' ~ y ~ ' ' %}
+            {% endif %}
+            {% if loop.last %}
+                {% set areaPts = areaPts ~ x ~ ',175' %}
+            {% endif %}
+        {% endfor %}
+
+        <svg class="svg-chart" viewBox="0 0 760 220" role="img" aria-label="Courbe historique des cœurs envoyés sur 10 jours">
+            <defs>
+                <linearGradient id="areaRose" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#E63963" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#E63963" stop-opacity="0.02" />
+                </linearGradient>
+            </defs>
+
+            {# Lignes de repere horizontales #}
+            <line x1="36" y1="35" x2="735" y2="35" stroke="#E4DDD2" stroke-dasharray="4 4" />
+            <line x1="36" y1="105" x2="735" y2="105" stroke="#E4DDD2" stroke-dasharray="4 4" />
+            <line x1="36" y1="175" x2="735" y2="175" stroke="#1E3A2F" stroke-width="1.5" />
+
+            <text x="26" y="39" text-anchor="end" fill="#665F58" font-size="11" font-weight="600">{{ maxJour }}</text>
+            <text x="26" y="109" text-anchor="end" fill="#665F58" font-size="11" font-weight="600">{{ (maxJour / 2)|round(0, 'ceil') }}</text>
+            <text x="26" y="179" text-anchor="end" fill="#665F58" font-size="11" font-weight="600">0</text>
+
+            {% if areaPts != '' %}
+                <polygon points="{{ areaPts }}" fill="url(#areaRose)" />
+                <polyline points="{{ pts|trim }}" fill="none" stroke="#E63963" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            {% endif %}
+
+            {% for h in historique %}
+                {% set x = 48 + loop.index0 * 75 %}
+                {% set y = (175 - ((h.nombre / maxJour) * 140))|round(1) %}
+                <circle cx="{{ x }}" cy="{{ y }}" r="5" fill="{{ h.nombre > 0 ? '#E63963' : '#FFFFFF' }}" stroke="#E63963" stroke-width="2.5">
+                    <title>{{ h.label }} : {{ h.nombre }} cœur(s)</title>
+                </circle>
+                <text x="{{ x }}" y="{{ y - 11 }}" text-anchor="middle" fill="#1E3A2F" font-size="11" font-weight="700">{{ h.nombre }}</text>
+                <text x="{{ x }}" y="198" text-anchor="middle" fill="#665F58" font-size="11" font-weight="600">{{ h.label }}</text>
+            {% endfor %}
+        </svg>
+    </div>
+
+    {# Graphique 2 : Barres horizontales — Profils par ville #}
+    <div class="chart-card">
+        <h2>Répartition par ville</h2>
+        <p class="chart-subtitle">Nombre de profils actifs dans chaque ville</p>
+
+        {% if parVille is empty %}
+            <p class="empty-state">Aucune donnée disponible.</p>
+        {% else %}
+            {% set maxVille = 1 %}
+            {% for v in parVille %}
+                {% if v.nombre > maxVille %}{% set maxVille = v.nombre %}{% endif %}
+            {% endfor %}
+            {% set rowH = 38 %}
+            {% set svgH = parVille|length * rowH + 10 %}
+
+            <svg class="svg-chart" viewBox="0 0 460 {{ svgH }}" role="img" aria-label="Graphique en barres des profils par ville">
+                {% for ligne in parVille %}
+                    {% set y = loop.index0 * rowH + 8 %}
+                    {% set barW = ((ligne.nombre / maxVille) * 235)|round(1) %}
+                    <text x="0" y="{{ y + 18 }}" fill="#1E1B18" font-size="13" font-weight="600">
+                        {{ ligne.ville|length > 14 ? ligne.ville|slice(0, 14) ~ '…' : ligne.ville }}
+                    </text>
+                    <rect x="135" y="{{ y + 3 }}" width="235" height="22" rx="6" fill="#F1ECE3" />
+                    <rect x="135" y="{{ y + 3 }}" width="{{ barW }}" height="22" rx="6" fill="{{ loop.first ? '#E63963' : '#1E3A2F' }}">
+                        <title>{{ ligne.ville }} : {{ ligne.nombre }} profil(s)</title>
+                    </rect>
+                    <text x="385" y="{{ y + 19 }}" fill="#1E3A2F" font-size="13" font-weight="700">{{ ligne.nombre }}</text>
+                {% endfor %}
+            </svg>
+        {% endif %}
+    </div>
+
+    {# Graphique 3 : Barres verticales — Profils par tranche d'age #}
+    <div class="chart-card">
+        <h2>Tranches d'âge</h2>
+        <p class="chart-subtitle">Répartition des membres actifs par âge</p>
+
+        {% set maxAge = 1 %}
+        {% for t in parAge %}
+            {% if t.nombre > maxAge %}{% set maxAge = t.nombre %}{% endif %}
+        {% endfor %}
+
+        <svg class="svg-chart" viewBox="0 0 420 210" role="img" aria-label="Graphique des profils par tranche d'âge">
+            <line x1="25" y1="25" x2="395" y2="25" stroke="#E4DDD2" stroke-dasharray="4 4" />
+            <line x1="25" y1="95" x2="395" y2="95" stroke="#E4DDD2" stroke-dasharray="4 4" />
+            <line x1="25" y1="165" x2="395" y2="165" stroke="#1E3A2F" stroke-width="1.5" />
+
+            {% for t in parAge %}
+                {% set x = 48 + loop.index0 * 88 %}
+                {% set barH = ((t.nombre / maxAge) * 130)|round(1) %}
+                {% set y = 165 - barH %}
+                <rect x="{{ x }}" y="30" width="46" height="135" rx="6" fill="#F1ECE3" />
+                {% if t.nombre > 0 %}
+                    <rect x="{{ x }}" y="{{ y }}" width="46" height="{{ barH }}" rx="6" fill="{{ t.nombre == maxAge ? '#E63963' : '#1E3A2F' }}">
+                        <title>{{ t.tranche }} : {{ t.nombre }} profil(s)</title>
+                    </rect>
+                {% endif %}
+                <text x="{{ x + 23 }}" y="{{ y - 7 }}" text-anchor="middle" fill="#1E3A2F" font-size="12" font-weight="700">{{ t.nombre }}</text>
+                <text x="{{ x + 23 }}" y="186" text-anchor="middle" fill="#665F58" font-size="11" font-weight="600">{{ t.tranche }}</text>
+            {% endfor %}
+        </svg>
+    </div>
+</div>
+
+{# Tableaux détaillés #}
+<div class="tables-grid">
+    <div>
+        <h2>Détail par ville</h2>
+        <table class="data-table">
+            <thead>
+                <tr><th>Ville</th><th>Nombre de profils</th></tr>
+            </thead>
+            <tbody>
+                {% for ligne in parVille %}
+                    <tr><td>{{ ligne.ville }}</td><td><strong>{{ ligne.nombre }}</strong></td></tr>
+                {% else %}
+                    <tr><td colspan="2">Aucune donnée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <h2>Top profils les plus aimés</h2>
+        <table class="data-table">
+            <thead>
+                <tr><th>Pseudo</th><th>Cœurs reçus</th></tr>
+            </thead>
+            <tbody>
+                {% for ligne in topAimes %}
+                    <tr><td><strong>{{ ligne.pseudo }}</strong></td><td>♥ {{ ligne.nombre }}</td></tr>
+                {% else %}
+                    <tr><td colspan="2">Aucun cœur envoyé pour le moment.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}

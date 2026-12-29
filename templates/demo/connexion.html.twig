@@ -2,20 +2,38 @@
 {% block title %}Choisir un profil — Affinités{% endblock %}
 
 {% block body %}
-<h1>Choisir un profil</h1>
-<p>Outil de démonstration : choisis un profil pour naviguer en son nom.</p>
+<div class="page-header">
+    <div>
+        <h1>Choisir un profil</h1>
+        <p class="page-subtitle">Mode démonstration : sélectionnez un profil actif pour naviguer, envoyer des cœurs et tester les matchs.</p>
+    </div>
+    <a class="btn btn-outline" href="{{ path('profil_nouveau') }}">+ Créer un profil</a>
+</div>
 
-<ul class="profil-list">
-{% for profil in profils %}
-    <li>
-        <strong>{{ profil.pseudo }}</strong> — {{ profil.ville }}, {{ profil.age }} ans
-        <form method="post" action="{{ path('demo_choisir', {id: profil.id}) }}" style="display:inline">
-            <input type="hidden" name="_token" value="{{ csrf_token('demo_choisir') }}">
-            <button type="submit">Utiliser ce profil</button>
-        </form>
-    </li>
-{% else %}
-    <li>Aucun profil actif.</li>
-{% endfor %}
-</ul>
+<div class="cards">
+    {% for profil in profils %}
+        <article class="card">
+            <div class="card-top">
+                <div class="avatar avatar-accent" aria-hidden="true">{{ profil.pseudo|slice(0, 1)|upper }}</div>
+                <div class="card-identity">
+                    <h3>{{ profil.pseudo }}</h3>
+                    <div class="card-meta">
+                        <span class="pill">{{ profil.age }} ans</span>
+                        <span class="pill">{{ profil.ville }}</span>
+                    </div>
+                </div>
+            </div>
+            <p class="card-desc">{{ profil.description|length > 80 ? profil.description|slice(0, 80) ~ '…' : profil.description }}</p>
+            <div class="card-actions">
+                <form method="post" action="{{ path('demo_choisir', {id: profil.id}) }}" style="display:inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('demo_choisir') }}">
+                    <button type="submit" class="btn-accent btn-sm">Utiliser ce profil</button>
+                </form>
+                <a class="btn btn-outline btn-sm" href="{{ path('profil_show', {id: profil.id}) }}">Voir</a>
+            </div>
+        </article>
+    {% else %}
+        <div class="empty-state">Aucun profil actif. Lancez <code>php bin/console app:charger-profiles</code>.</div>
+    {% endfor %}
+</div>
 {% endblock %}

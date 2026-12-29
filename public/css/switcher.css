@@ -1,34 +1,44 @@
-/* Transition animée entre les pages (ignorée si le navigateur ne la gère pas) */
-@view-transition { navigation: auto; }
-
-:root { --tuteur: #3346c9; --affinites: #c22f66; }
-
-.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-.nav .logo { font-size: 1.4rem; text-decoration: none; }
-
-.nav .switcher { display: flex; padding: 4px; border-radius: 999px; background: #e9e9ef; }
-.nav .switcher a {
-    margin: 0; padding: .4rem 1.1rem; border: 0; border-radius: 999px;
-    color: #333; font-weight: 600; text-decoration: none;
+/* Selecteur d'application (App Tuteur / Affinites) */
+@view-transition {
+    navigation: auto;
 }
-.nav .switcher a[aria-current] { color: #fff; background: var(--tuteur); view-transition-name: pastille; }
-body[data-app="affinites"] .nav .switcher a[aria-current] { background: var(--affinites); }
 
-.portail { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 2rem 0; }
-.porte {
-    flex: 1 1 260px; min-height: 260px; padding: 2rem; border-radius: 24px;
-    display: flex; flex-direction: column; justify-content: flex-end;
-    color: #fff; text-decoration: none; transition: flex-grow .3s;
+.switcher {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--bg-cream, #FAF7F2);
+    border: 1px solid var(--border-warm, #E4DDD2);
 }
-.porte h2 { margin: 0 0 .5rem; font-size: 2rem; color: inherit; }
-.porte p { margin: 0; }
-.porte-tuteur { background: var(--tuteur); }
-.porte-affinites { background: var(--affinites); }
-.porte:hover, .porte:focus-visible { flex-grow: 1.6; }
+
+.switcher a {
+    margin: 0;
+    padding: 0.28rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    color: var(--text-muted, #665F58);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.switcher a:hover {
+    color: var(--secondary, #1E3A2F);
+}
+
+.switcher a[aria-current] {
+    color: #fff;
+    background: var(--secondary, #1E3A2F);
+    view-transition-name: pastille;
+}
+
+body[data-app="tuteur"] .switcher a[aria-current] {
+    background: #1E3A2F;
+}
 
 @media (prefers-reduced-motion: reduce) {
-    @view-transition { navigation: none; }
-    .porte { transition: none; }
+    @view-transition {
+        navigation: none;
+    }
 }
-
-.nav .session { margin-left: auto; }
